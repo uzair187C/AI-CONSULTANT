@@ -280,14 +280,9 @@
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <!-- API key loaded from config.js (gitignored) -->
-  <script src="config.js" onerror="window.GROQ_API_KEY='';"></script>
 
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
-
-    // Reads key from config.js (gitignored). Fallback to empty = AI summary disabled.
-    const API_KEY = (typeof GROQ_API_KEY !== 'undefined') ? GROQ_API_KEY : '';
 
     const APS_COUNTRIES = ['Pakistan', 'India', 'China', 'Vietnam', 'Mongolia'];
     const FIELD_OPTIONS = ['CS', 'AI', 'Data Science', 'SE'];
@@ -616,29 +611,15 @@
       return { strong_match_count: strong, borderline_count: borderline, not_eligible_count: notEligible, top_missing_requirements: topMissing, top_strength: topStrength };
     }
 
-    async function callGroq(profile, matchSummary) {
-      const payload = {
-        model: 'llama-3.3-70b-versatile',
-        max_tokens: 1000,
-        messages: [
-          {
-            role: 'system',
-            content: `You are a Germany university admissions consultant. You receive a structured JSON of a student's profile and a pre-computed match analysis. Your job is to write a 2–3 sentence honest consultation summary — what is their strongest asset, their biggest blocker, and one specific actionable recommendation. Be direct. Do not use filler phrases. Do not say "It seems like" or "Based on the information provided".`
-          },
-          {
-            role: 'user',
-            content: JSON.stringify({ profile, match_summary: matchSummary })
-          }
-        ]
-      };
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    // The key stays on the server: see api/consult.js.
+    async function getAiSummary(profile, matchSummary) {
+      const res = await fetch('/api/consult', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${GROQ_API_KEY}` },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profile, match_summary: matchSummary })
       });
-      if (!res.ok) throw new Error('Groq API failed');
-      const data = await res.json();
-      return data.choices[0].message.content;
+      if (!res.ok) throw new Error('AI summary unavailable');
+      return (await res.json()).summary;
     }
 
     const INITIAL_PROFILE = {
@@ -1048,7 +1029,7 @@
         let aiSummary = '';
         let unavailable = false;
         try {
-          aiSummary = await callGroq({
+          aiSummary = await getAiSummary({
             nationality: fullProfile.nationality,
             degree_target: fullProfile.degree_target,
             field: fullProfile.field,

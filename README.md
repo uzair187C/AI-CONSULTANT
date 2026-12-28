@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://ais-eekho.vercel.app"><img src="https://img.shields.io/badge/🌐_Live_Demo-ais--eekho.vercel.app-3B82F6?style=for-the-badge" alt="Live Demo" /></a>
-  <img src="https://img.shields.io/badge/AI-Groq_LLaMA_3.3-22C55E?style=for-the-badge" alt="AI Model" />
+  <img src="https://img.shields.io/badge/AI-Groq-22C55E?style=for-the-badge" alt="AI Model" />
   <img src="https://img.shields.io/badge/Cost-100%25_Free-F59E0B?style=for-the-badge" alt="Free" />
 </p>
 
@@ -57,9 +57,9 @@ AdmitDE is a **single-page AI-powered admissions consultant** that helps student
 
 - **Frontend:** React 18 (CDN, no build step)
 - **Styling:** Tailwind CSS + Custom CSS
-- **AI Engine:** Groq API — `llama-3.3-70b-versatile`
-- **Hosting:** Vercel (static deployment)
-- **No backend required** — all matching logic runs client-side
+- **AI Engine:** Groq API, `openai/gpt-oss-120b` by default (`GROQ_MODEL` changes it)
+- **Hosting:** Vercel
+- **Matching runs in the browser.** One small server function, `api/consult.js`, writes the AI summary so the API key stays private
 
 ---
 
@@ -71,15 +71,14 @@ AdmitDE is a **single-page AI-powered admissions consultant** that helps student
    cd AI-CONSULTANT
    ```
 
-2. Create a `config.js` file in the root:
-   ```js
-   // Get your free API key at https://console.groq.com
-   const GROQ_API_KEY = 'your_groq_api_key_here';
+2. Start it with the [Vercel CLI](https://vercel.com/docs/cli), which runs the page and the server function together:
+   ```bash
+   GROQ_API_KEY=your_key npx vercel dev
    ```
 
-3. Open `index.html` in your browser — that's it!
+Without a key everything works except the AI summary. For the live site, set `GROQ_API_KEY` in the Vercel project's environment variables. Free keys come from [console.groq.com](https://console.groq.com).
 
-> **Note:** The `config.js` file is `.gitignored` to keep your API key safe.
+Run the tests with `node --test`.
 
 ---
 
@@ -88,7 +87,7 @@ AdmitDE is a **single-page AI-powered admissions consultant** that helps student
 - ✅ **GPA Conversion Engine** — Percentage / 4.0 / German scale auto-conversion
 - ✅ **3-Tier Matching** — Strong Match / Borderline / Not Eligible
 - ✅ **APS Certificate Detection** — Auto-flags for Pakistan, India, China, Vietnam, Mongolia
-- ✅ **AI Consultation** — Personalized 2-3 sentence analysis via Groq LLaMA 3.3
+- ✅ **AI Consultation** — Personalized 2-3 sentence analysis via Groq
 - ✅ **BS Language Warning** — Alerts that BS programs are almost exclusively German-taught
 - ✅ **Universal Checklist** — Blocked account, visa, health insurance, documents
 - ✅ **Responsive Design** — Works on mobile (375px+) through desktop
